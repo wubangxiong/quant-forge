@@ -1,0 +1,15 @@
+# 依赖与运行产物
+node_modules/
+*.log
+.env
+
+# 编辑器 / 系统
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
+
+# 本地临时与归档（不随仓库发布）
+.trae-html-share-packages/
+.screenshots/
+legacy-game/

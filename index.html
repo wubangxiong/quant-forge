@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuantForge · DeepSeek 量化策略工坊</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23161b22'/%3E%3Cpath d='M14 42 L26 30 L34 36 L50 18' fill='none' stroke='%2358a6ff' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='50' cy='18' r='4' fill='%23f85149'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/assets/app.css">
+<link rel="stylesheet" href="/assets/css/tquant.css">
+</head>
+<body>
+<div class="bg-fx" aria-hidden="true"></div>
+
+<!-- SVG 图标库 -->
+<svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12L13 2Z"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M12 2c.6 5.4 3.6 8.4 9 9-5.4.6-8.4 3.6-9 9-.6-5.4-3.6-8.4-9-9 5.4-.6 8.4-3.6 9-9Z"/></symbol>
+  <symbol id="i-loader" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 12a9 9 0 1 1-6.2-8.6"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.9-3M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.9 3M20 20v-4h-4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-arrow-ur" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2.5 20h19L12 3Z"/><path d="M12 9v5M12 17v.01"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-factory" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22c4 0 7-2.7 7-6.8 0-2.8-1.6-4.5-3.2-6.2C14.4 7.5 13 5.8 13 2c-3 2-5.2 5-5.2 8.2 0 1.3.3 2.3.8 3.2-.9-.3-1.7-1.1-2.2-2C5.5 12.7 5 14 5 15.4 5 19.4 8 22 12 22Z"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0-2 2V5Z"/><path d="M4 19a2 2 0 0 0 2 2h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
+  <symbol id="i-radar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><path d="M12 12 19 5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></symbol>
+  <symbol id="i-broadcast" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2"/><path d="M7.8 7.8a6 6 0 0 0 0 8.4M16.2 7.8a6 6 0 0 1 0 8.4M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m4 12 5 5L20 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></symbol>
+  <symbol id="i-cube" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Z"/><path d="m3 7 9 5 9-5M12 12v10"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7v.01"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h4l3-8 6 16 3-8h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 5v6c0 5 3.4 8.5 8 11 4.6-2.5 8-6 8-11V5l-8-3Z"/><path d="m8.5 12 2.5 2.5 4.5-5"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 32 32" width="26" height="26"><rect x="6" y="14" width="5" height="11" rx="1" fill="#58a6ff"/><line x1="8.5" y1="9" x2="8.5" y2="28" stroke="#58a6ff" stroke-width="1.6"/><rect x="14" y="8" width="5" height="14" rx="1" fill="#f85149"/><line x1="16.5" y1="4" x2="16.5" y2="25" stroke="#f85149" stroke-width="1.6"/><rect x="22" y="11" width="5" height="9" rx="1" fill="#a371f7"/><line x1="24.5" y1="6" x2="24.5" y2="23" stroke="#a371f7" stroke-width="1.6"/></svg>
+    </div>
+    <div>
+      <h1>QuantForge <span>策略工坊</span></h1>
+      <p>DeepSeek 批量生成 · 真实行情回测 · 题材掘金</p>
+    </div>
+  </div>
+  <div class="top-right">
+    <button id="btnNavLibrary" class="btn btn-ghost btn-sm aux-btn" data-aux-view="library" type="button"><svg class="ico"><use href="#i-book"/></svg>策略库 <em id="libCount">0</em></button>
+    <button id="btnNavSettings" class="btn btn-ghost btn-sm aux-btn" data-aux-view="settings" type="button"><svg class="ico"><use href="#i-gear"/></svg>设置</button>
+    <span id="llmPill" class="pill pill-warn">检测服务中…</span>
+    <button id="btnQuickKey" class="btn btn-ghost btn-sm"><svg class="ico"><use href="#i-key"/></svg> API Key</button>
+    <button id="btn-api-key" class="hd-link" type="button" title="配置你自己的 DeepSeek API Key（仅保存在本机）">API</button>
+    <button id="btn-pro" class="hd-link gold" type="button" title="专业量化 · 扫码交流">专业量化</button>
+  </div>
+</header>
+
+<!-- 量化作战大屏：分时K线 + 实时盈亏演示 + AI信号流 -->
+<section class="cockpit" id="cockpit" aria-label="量化作战大屏">
+  <div class="ck-head">
+    <div class="ck-head-l">
+      <span class="ck-live"><i class="live-dot"></i>LIVE</span>
+      <h2>量化作战大屏</h2>
+      <span class="ck-sub">分时 K 线 · 实时盈亏推演 · AI 信号流</span>
+    </div>
+    <div class="ck-head-r">
+      <span class="ck-chip ck-chip-mode" id="ckMode"><svg class="ico"><use href="#i-activity"/></svg> 模拟推演</span>
+      <button id="btnCkDemo" class="btn btn-primary btn-sm ck-demo-btn" type="button"><svg class="ico"><use href="#i-bolt"/></svg><span>一键演示</span></button>
+      <span class="ck-chip mono" id="ckClock">--:--:--</span>
+    </div>
+  </div>
+
+  <div class="ck-body">
+    <div class="ck-chart panel">
+      <div class="panel-header ck-bar"><i class="dot dot-gold"></i>TICK<span class="ck-bar-sub">分时 K 线 · 1min</span></div>
+      <div class="ck-chart-head">
+        <div class="ck-sym"><b>贵州茅台</b><small class="mono">600519 · 分时 1min</small></div>
+        <div class="ck-quote">
+          <b class="mono" id="ckPrice">—</b>
+          <span class="mono" id="ckChg">—</span>
+        </div>
+        <div class="ck-legend">
+          <span><i style="background:#d2991d"></i>MA5</span>
+          <span><i style="background:#a371f7"></i>MA10</span>
+          <span><i style="background:#39d2c0"></i>分时均价</span>
+        </div>
+        <div class="ck-readout mono" id="ckReadout">—</div>
+      </div>
+      <div class="ck-canvas-wrap">
+        <canvas id="ckCanvas"></canvas>
+        <div class="ck-scan" aria-hidden="true"></div>
+        <span class="ck-hud tl"></span><span class="ck-hud tr"></span>
+        <span class="ck-hud bl"></span><span class="ck-hud br"></span>
+      </div>
+    </div>
+
+    <aside class="ck-side">
+      <div class="ck-pnl panel">
+        <div class="ck-pnl-head"><i class="dot dot-green"></i><span>实时盈亏演示</span><em class="tag" id="ckTag">SIM</em></div>
+        <div class="ck-pnl-val mono" id="ckPnl">+¥0.00</div>
+        <div class="ck-pnl-sub">
+          <span class="mono" id="ckPnlPct">+0.00%</span>
+          <span class="muted">模拟组合累计盈亏</span>
+          <span class="ck-badge mono" id="ckPnlToday">+0.00%</span>
+        </div>
+        <div class="ck-eq-wrap"><canvas id="ckEquity"></canvas></div>
+        <div class="ck-metrics">
+          <div><span>策略净值</span><b class="mono" id="ckNav">1.0000</b></div>
+          <div><span>胜率</span><b class="mono" id="ckWin">—</b></div>
+          <div><span>最大回撤</span><b class="mono" id="ckDd">—</b></div>
+          <div><span>今日交易</span><b class="mono" id="ckTrades">0</b></div>
+        </div>
+      </div>
+
+      <div class="ck-feed panel">
+        <div class="ck-feed-head">
+          <h3><i class="dot dot-blue"></i><svg class="ico"><use href="#i-broadcast"/></svg> AI 实时信号流</h3>
+          <span class="ck-stream"><i class="live-dot"></i>STREAM</span>
+        </div>
+        <div class="ck-feed-list" id="ckFeed"></div>
+      </div>
+    </aside>
+  </div>
+
+</section>
+
+<!-- 演示舞台：滚动 K 线 + 实时行情带（一键演示时联动真实回测指标） -->
+<section class="tape" id="demoStage" aria-label="滚动行情演示舞台">
+  <div class="tape-kline">
+    <canvas id="tapeCanvas"></canvas>
+    <div class="tape-fade" aria-hidden="true"></div>
+    <span class="tape-tag"><svg class="ico"><use href="#i-activity"/></svg>DEMO STAGE · 5MIN</span>
+  </div>
+  <div class="tape-ticker"><div class="tape-track" id="tapeTrack"></div></div>
+</section>
+
+<nav class="tabs" id="tabs" role="tablist">
+  <button class="tab active" data-view="factory" role="tab"><svg class="ico"><use href="#i-factory"/></svg>策略工厂</button>
+  <button class="tab" data-view="themes" role="tab"><svg class="ico"><use href="#i-flame"/></svg>题材掘金</button>
+  <button class="tab" data-view="intraday" role="tab"><svg class="ico"><use href="#i-activity"/></svg>日内做T</button>
+</nav>
+
+<main>
+  <!-- ================= 策略工厂 ================= -->
+  <section class="view active" id="view-factory">
+    <div class="factory-grid">
+      <aside class="panel cfg-panel">
+        <div class="panel-head"><h3>生成配置</h3><span class="tag">Step 1</span></div>
+
+        <label class="field-label">回测标的 <small>可多选（每个策略在所选标的上分别回测，并支持策略自带股票池）</small></label>
+        <div class="chips" id="stockChips"></div>
+        <input id="customCodes" class="input" placeholder="自定义代码，逗号分隔，如 600519,000001" autocomplete="off">
+
+        <label class="field-label">策略方向 <small>可多选</small></label>
+        <div class="chips multi" id="kindChips">
+          <button class="chip on" data-kind="t0">T+0 日内做T</button>
+          <button class="chip on" data-kind="t1">T+1 短线</button>
+          <button class="chip on" data-kind="trend">趋势跟踪</button>
+          <button class="chip on" data-kind="meanrev">均值回归</button>
+        </div>
+
+        <div class="row2">
+          <label class="field-label">生成数量
+            <select id="genCount" class="input">
+              <option value="4">4 条</option>
+              <option value="6" selected>6 条</option>
+              <option value="8">8 条</option>
+              <option value="10">10 条</option>
+            </select>
+          </label>
+          <label class="field-label">模型
+            <select id="modelSel" class="input">
+              <option value="deepseek-chat" selected>deepseek-chat</option>
+              <option value="deepseek-reasoner">deepseek-reasoner</option>
+            </select>
+          </label>
+        </div>
+
+        <label class="field-label">温度 <span id="tempVal" class="mono">0.8</span> <small>越高越发散，越低越保守</small></label>
+        <input type="range" id="tempRange" min="0" max="1.3" step="0.1" value="0.8">
+
+        <button id="btnGenerate" class="btn btn-primary btn-block">
+          <span class="spark"><svg class="ico"><use href="#i-bolt"/></svg></span> DeepSeek 批量生成策略
+        </button>
+        <p class="hint" id="llmHint">正在检测本地服务…</p>
+        <div class="term-head"><span class="term-dots"><i></i><i></i><i></i></span><span>STRATEGY CONSOLE</span><em id="genLogState">IDLE</em></div>
+        <div class="gen-progress" id="genProgress"><i></i></div>
+        <div class="mini-log" id="genLog"></div>
+      </aside>
+
+      <section class="results-col">
+        <div class="stat-row" id="factoryStats">
+          <div class="stat"><span class="stat-k">已回测策略</span><span class="stat-v mono" id="stCount">—</span></div>
+          <div class="stat"><span class="stat-k">最佳总收益</span><span class="stat-v mono" id="stBest">—</span></div>
+          <div class="stat"><span class="stat-k">平均总收益</span><span class="stat-v mono" id="stAvg">—</span></div>
+          <div class="stat"><span class="stat-k">跑赢基准</span><span class="stat-v mono" id="stBeat">—</span></div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <h3>策略回测排名</h3>
+            <span class="muted" id="rankMeta">尚未生成</span>
+          </div>
+          <div id="factoryEmpty" class="empty">
+            <div class="empty-ico"><svg class="ico-xl"><use href="#i-target"/></svg></div>
+            <p class="empty-t">还没有策略</p>
+            <p>选择标的与方向，点击左侧「DeepSeek 批量生成策略」<br>AI 生成的规则将自动编译为可执行信号，并用真实历史行情逐条回测排名。</p>
+          </div>
+          <div class="table-wrap" id="factoryTableWrap" hidden>
+            <table class="tbl" id="factoryTable">
+              <thead>
+                <tr>
+                  <th>#</th><th>策略</th><th>方向</th><th>总收益</th><th>超额</th><th>最大回撤</th><th>夏普</th><th>胜率</th><th>交易</th><th>评分</th>
+                </tr>
+              </thead>
+              <tbody id="factoryTbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="panel detail-panel" id="detailPanel" hidden>
+          <div class="panel-head">
+            <div class="detail-title">
+              <h3 id="dtName">—</h3>
+              <div class="badges" id="dtBadges"></div>
+            </div>
+            <div class="detail-actions">
+              <button class="btn btn-ghost btn-sm" id="btnSaveStrat"><svg class="ico"><use href="#i-plus"/></svg> 加入策略库</button>
+            </div>
+          </div>
+          <p class="detail-summary" id="dtSummary"></p>
+          <div class="detail-cols">
+            <div class="rule-box">
+              <div class="rule-line"><span class="rule-tag buy">买入</span><code id="dtEntry"></code></div>
+              <div class="rule-line"><span class="rule-tag sell">卖出</span><code id="dtExit"></code></div>
+              <div class="rule-risk" id="dtRiskCfg"></div>
+            </div>
+            <div class="note-grid">
+              <div><h4>逻辑依据</h4><p id="dtRationale"></p></div>
+              <div><h4>优势来源</h4><p id="dtEdge"></p></div>
+              <div><h4>适用环境</h4><p id="dtRegime"></p></div>
+              <div><h4>主要风险</h4><p id="dtRisk"></p></div>
+            </div>
+          </div>
+          <div class="metric-row" id="dtMetrics"></div>
+          <div class="chart-tabs">
+            <button class="ctab active" data-chart="equity">资金曲线 vs 基准</button>
+            <button class="ctab" data-chart="price">K线 + 买卖点</button>
+          </div>
+          <div class="chart-box" id="dtChart"></div>
+          <div class="panel-sub">
+            <h4>交易明细 <small id="dtTradeMeta"></small></h4>
+            <div class="table-wrap trades-wrap">
+              <table class="tbl tbl-sm" id="dtTrades">
+                <thead><tr><th>#</th><th>标的</th><th>买入时间</th><th>买入价</th><th>卖出时间</th><th>卖出价</th><th>收益</th><th>持有</th><th>离场原因</th></tr></thead>
+                <tbody id="dtTradeBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </section>
+
+  <!-- ================= 题材掘金 ================= -->
+  <section class="view" id="view-themes">
+    <div class="panel themes-bar">
+      <div class="seg" id="boardTypeSeg">
+        <button class="seg-btn active" data-type="concept">概念板块</button>
+        <button class="seg-btn" data-type="industry">行业板块</button>
+      </div>
+      <div class="seg" id="boardSortSeg">
+        <button class="seg-btn active" data-sort="pct">涨幅排序</button>
+        <button class="seg-btn" data-sort="inflow">主力净流入</button>
+      </div>
+      <button class="btn btn-ghost btn-sm" id="btnBoardsRefresh"><svg class="ico"><use href="#i-refresh"/></svg> 刷新行情</button>
+      <span class="muted" id="boardsMeta"></span>
+      <span class="grow"></span>
+      <button class="btn btn-primary" id="btnMineTheme"><svg class="ico"><use href="#i-spark"/></svg> DeepSeek 研判热点题材</button>
+    </div>
+
+    <div class="themes-layout">
+      <div class="panel boards-panel">
+        <div class="panel-head"><h3>实时板块</h3><span class="tag">东财 · 实时</span></div>
+        <div class="table-wrap boards-wrap">
+          <table class="tbl tbl-sm" id="boardsTable">
+            <thead><tr><th>板块</th><th>涨幅</th><th>主力净流入</th><th>领涨股</th></tr></thead>
+            <tbody id="boardsTbody"><tr><td colspan="4" class="muted pad">加载中…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel-head sub"><h3>热股榜</h3><span class="muted">涨幅前 12</span></div>
+        <div class="table-wrap hot-wrap">
+          <table class="tbl tbl-sm" id="hotTable">
+            <thead><tr><th>股票</th><th>涨幅</th><th>现价</th><th>换手</th><th>量比</th></tr></thead>
+            <tbody id="hotTbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="themes-right">
+        <div class="panel" id="themeResultPanel">
+          <div class="panel-head"><h3>题材研判</h3><span class="muted" id="themeMeta"></span></div>
+          <div id="themeEmpty" class="empty">
+            <div class="empty-ico"><svg class="ico-xl"><use href="#i-radar"/></svg></div>
+            <p class="empty-t">从实时行情中发现题材</p>
+            <p>先加载概念/行业板块与主力资金，再让 DeepSeek 对当前热点做<span class="hl">逻辑、催化、龙头、观察信号、风险</span>的结构化研判；<br>一键即可把题材落到领涨龙头上生成可回测的量化策略。</p>
+          </div>
+          <div id="themeCards" hidden></div>
+        </div>
+        <div class="panel" id="themeStratPanel" hidden>
+          <div class="panel-head"><h3>题材龙头策略回测</h3><span class="muted" id="themeStratMeta"></span></div>
+          <div class="table-wrap">
+            <table class="tbl" id="themeTable">
+              <thead><tr><th>#</th><th>策略</th><th>方向</th><th>总收益</th><th>超额</th><th>最大回撤</th><th>夏普</th><th>胜率</th><th>交易</th><th>评分</th></tr></thead>
+              <tbody id="themeTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 策略库 ================= -->
+  <section class="view" id="view-library">
+    <div class="panel lib-bar">
+      <div><h3>我的策略库</h3><p class="muted">保存在浏览器本地（localStorage），可随时用最新行情重跑回测或导出 JSON。</p></div>
+      <span class="grow"></span>
+      <button class="btn btn-ghost btn-sm" id="btnExportLib"><svg class="ico"><use href="#i-download"/></svg> 导出 JSON</button>
+      <button class="btn btn-ghost btn-sm danger" id="btnClearLib"><svg class="ico"><use href="#i-trash"/></svg> 清空</button>
+    </div>
+    <div id="libGrid" class="lib-grid"></div>
+    <div class="panel" id="libDetailPanel" hidden>
+      <div class="panel-head">
+        <div class="detail-title"><h3 id="libDtName">—</h3><div class="badges" id="libDtBadges"></div></div>
+        <div class="detail-actions"><button class="btn btn-ghost btn-sm" id="btnLibClose">关闭</button></div>
+      </div>
+      <p class="detail-summary" id="libDtSummary"></p>
+      <div class="detail-cols">
+        <div class="rule-box">
+          <div class="rule-line"><span class="rule-tag buy">买入</span><code id="libDtEntry"></code></div>
+          <div class="rule-line"><span class="rule-tag sell">卖出</span><code id="libDtExit"></code></div>
+          <div class="rule-risk" id="libDtRiskCfg"></div>
+        </div>
+        <div class="note-grid">
+          <div><h4>逻辑依据</h4><p id="libDtRationale"></p></div>
+          <div><h4>优势来源</h4><p id="libDtEdge"></p></div>
+          <div><h4>适用环境</h4><p id="libDtRegime"></p></div>
+          <div><h4>主要风险</h4><p id="libDtRisk"></p></div>
+        </div>
+      </div>
+      <div class="metric-row" id="libDtMetrics"></div>
+      <div class="chart-box" id="libDtChart"></div>
+    </div>
+  </section>
+
+  <!-- ================= 设置 ================= -->
+  <section class="view" id="view-settings">
+    <div class="settings-grid">
+      <div class="panel">
+        <div class="panel-head"><h3>DeepSeek API 设置</h3><span class="tag" id="setModeTag">—</span></div>
+        <label class="field-label">API Key <small>仅保存在这台电脑的浏览器里；更推荐用环境变量 <code>DEEPSEEK_API_KEY</code> 启动</small></label>
+        <div class="key-row">
+          <input id="keyInput" class="input" type="password" placeholder="sk-xxxxxxxxxxxxxxxx" autocomplete="off" spellcheck="false">
+          <button class="btn btn-ghost btn-sm" id="btnToggleKey">显示</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn btn-primary" id="btnSaveKey"><svg class="ico"><use href="#i-check"/></svg> 保存 Key</button>
+          <button class="btn btn-ghost" id="btnTestKey"><svg class="ico"><use href="#i-activity"/></svg> 测试连接</button>
+          <button class="btn btn-ghost danger" id="btnClearKey"><svg class="ico"><use href="#i-trash"/></svg> 清除 Key</button>
+        </div>
+        <pre id="testOut" class="test-out" hidden></pre>
+        <div class="info-list">
+          <p><b>启动方式：</b>双击 <code>start.bat</code> 或在此目录执行 <code>node server.js</code>，浏览器打开 <code>http://127.0.0.1:8787</code>。</p>
+          <p><b>Key 安全：</b>Key 仅用于本机后端转发到 <code>api.deepseek.com</code>，不落盘、不写日志；也可不填页面 Key，改用环境变量。</p>
+          <p><b>联调模式：</b>设置环境变量 <code>LLM_MOCK=1</code> 后启动，会使用确定性的模拟策略回复（不消耗 API 额度），真实行情回测照常运行。</p>
+          <p><b>行情来源：</b>腾讯证券（前复权日 K / 5 分钟 K）、东方财富（概念与行业板块、热股榜），均通过本地服务代理并带缓存。</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-head"><h3>策略 DSL 速查</h3><span class="tag">无需写 Python</span></div>
+        <p class="muted">DeepSeek 生成的 <code>entry</code> / <code>exit</code> 表达式会被直接编译求值，不使用 <code>eval</code>，无未来函数（指标只用到当日及以前数据）。</p>
+        <div class="table-wrap">
+          <table class="tbl tbl-sm dsl-tbl">
+            <thead><tr><th>函数</th><th>含义</th></tr></thead>
+            <tbody>
+              <tr><td><code>ma(x,n)</code> / <code>ema(x,n)</code></td><td>n 周期简单 / 指数移动平均</td></tr>
+              <tr><td><code>ref(x,n)</code></td><td>n 根 K 线前的值</td></tr>
+              <tr><td><code>hhv(x,n)</code></td><td>最近 n 根最大值（含当前）</td></tr>
+              <tr><td><code>volma(n)</code></td><td>n 周期成交量均线</td></tr>
+              <tr><td><code>rsi(x,n)</code></td><td>Wilder RSI</td></tr>
+              <tr><td><code>roc(x,n)</code></td><td>n 周期涨跌幅（%）</td></tr>
+              <tr><td><code>macd_dif(12,26)</code> / <code>macd_dea(12,26,9)</code></td><td>MACD 快慢线 / 信号线</td></tr>
+              <tr><td><code>boll_low(20,2)</code> / <code>boll_mid(20,2)</code> / <code>boll_up(20,2)</code></td><td>布林下轨 / 中轨 / 上轨</td></tr>
+              <tr><td><code>crossOver(a,b)</code> / <code>crossUnder(a,b)</code></td><td>a 上穿 / 下穿 b</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="rule-box" style="margin-top:12px">
+          <div class="rule-line"><code>close &gt; ref(hhv(high,20),1) and volume &gt; volma(5) * 1.5 and close &gt; ma(close,20)</code></div>
+          <div class="rule-line"><code>crossOver(ma(close,5), ma(close,20)) and volume &gt; volma(20) * 1.2</code></div>
+        </div>
+        <div class="info-list">
+          <p><b>字段：</b><code>open close high low volume</code>；运算符：<code>+ - * / &gt; &lt; &gt;= &lt;= == != and or not</code>，支持括号。</p>
+          <p><b>回测口径：</b>日线 T+1（收盘确认信号 → 次日开盘成交）；5 分钟 T+0（次根开盘成交，14:55 后尾盘强平）。含佣金+印花税（买 0.03% / 卖 0.08%），止损/止盈/移动止盈按 K 线内保守撮合。</p>
+          <p class="warn-text"><svg class="ico"><use href="#i-warn"/></svg> 本工具仅用于量化研究与策略教学，所有回测结果基于历史数据，不构成任何投资建议。市场有风险，决策需谨慎。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 日内做T ================= -->
+  <section class="view" id="view-intraday">
+    <div class="grid" id="mainGrid">
+
+  <!-- 1分钟K线主图 · 复盘演练 -->
+  <div class="panel" id="chartPanel">
+    <div class="ph">
+      <span class="logo">日内做T量化器</span>
+      <span class="ver">PRO · Intraday Quant</span>
+      <div class="hdstat">
+        <span>标的 <b id="hSym">—</b></span>
+        <span>样本 <b id="hBars">0</b> 根</span>
+        <span>区间 <b id="hRange">—</b></span>
+        <span>数据 <b id="hSrc">—</b></span>
+      </div>
+      <span id="chartTip">—</span>
+      <span class="live">● REPLAY</span>
+    </div>
+    <div id="chartWrap">
+      <div class="chart-container" id="kchart" style="height:100%"></div>
+      <div id="dataNote"></div>
+      <div id="priceBadge"><div class="p" id="pbPrice">—</div><div class="d" id="pbChg">—</div><div class="t" id="pbTime">—</div></div>
+    </div>
+    <div id="playbar">
+      <button class="pbtn play" id="btnPlay" title="播放/暂停">▶</button>
+      <button class="pbtn" id="btnStep" title="单步">⏭</button>
+      <button class="pbtn" id="btnReset" title="重置">⏹</button>
+      <label style="font-size:9px;color:var(--dim);letter-spacing:1px">速度</label>
+      <input type="range" id="speedRange" min="1" max="100" value="10">
+      <span class="spd" id="spdOut">×10</span>
+      <div class="chips" id="spdChips">
+        <span class="chip" data-s="1">1</span><span class="chip" data-s="5">5</span><span class="chip on" data-s="10">10</span>
+        <span class="chip" data-s="20">20</span><span class="chip" data-s="50">50</span><span class="chip" data-s="100">100</span>
+      </div>
+      <div id="progressOuter"><div id="progressInner"></div></div>
+      <span id="idxOut">— / —</span>
+    </div>
+  </div>
+
+  <!-- 信号指示灯 + 模拟账户 -->
+  <div class="panel" id="signalPanel">
+    <div class="ph"><div class="dot dot-purple"></div>信号指示灯 · LIVE SIGNAL<span class="live" style="margin-left:auto">●</span></div>
+    <div class="body">
+      <div class="slot-wrap">
+        <div class="slot-title">◤ 做T 信号滚轮 ◢</div>
+        <div class="slot-lights" id="slotLightsTop"></div>
+        <div class="slot-window" id="slotWindow">
+          <div class="slot-strip" id="slotStrip"></div>
+          <div class="slot-mask-top"></div><div class="slot-mask-bottom"></div><div class="slot-centerline"></div>
+        </div>
+        <div class="slot-lights" id="slotLightsBottom"></div>
+        <div class="slot-action none" id="slotAction">待机中</div>
+        <div class="slot-readout"><div class="slot-readout-label">当前状态</div><div class="slot-readout-value sig-idle" id="slotValue">空仓待机</div></div>
+        <div class="slot-history" id="slotHistory"></div>
+      </div>
+      <div class="sec-t" style="padding-top:2px">模拟账户</div>
+      <div class="stat-grid" id="statGrid"></div>
+    </div>
+  </div>
+
+  <!-- 策略生成引擎：横向做T参数 + 模型库 -->
+  <div class="panel" id="enginePanel">
+    <div class="ph"><div class="dot dot-green"></div>策略生成引擎 · 做T模型
+      <span style="margin-left:auto;display:flex;align-items:center;gap:8px">
+        <span style="font-size:9px;color:var(--dim)" id="modelCount">0 个模型</span>
+        <button class="btn sm" id="btnExpandModel" style="padding:3px 10px;font-size:11px" onclick="toggleModelExpand(this)">⤢ 展开</button>
+        <button class="btn sm green" id="btnExport" style="padding:3px 10px;font-size:11px">⬇ 导出</button>
+      </span>
+    </div>
+    <div class="input-row">
+      <label>股票代码</label>
+      <input class="inp" id="codeInp" style="width:118px" placeholder="600519 / sh600519" value="600519" autocomplete="off">
+      <label>天数</label>
+      <select class="inp" id="daysSel" style="width:64px">
+        <option value="5">5</option><option value="7" selected>7</option><option value="10">10</option>
+        <option value="15">15</option><option value="20">20</option>
+      </select>
+      <button class="btn green" id="btnFetch"><span class="sp"></span><span class="tx">⬇ 抓取1分钟K线</span></button>
+      <button class="btn" id="btnImport"><span class="tx">📂 导入CSV/JSON</span></button>
+      <input type="file" id="fileInp" accept=".csv,.txt,.json">
+      <button class="btn gold" id="btnBuild"><span class="sp"></span><span class="tx">⚙ 分析并生成模型</span></button>
+      <span id="srcChips" style="display:flex;gap:4px"></span>
+      <span style="margin-left:auto;font-size:10px;color:var(--text2);white-space:nowrap" id="dataStatus">等待抓取数据…</span>
+    </div>
+    <div class="tparam-toggle" id="tparamToggle"><span>⚙ 做T参数</span><span class="tparam-caret" id="tparamCaret">▼</span></div>
+    <div class="tparam-row" id="tparamRow">
+      <div class="tparam-item"><label>初始资金(元)</label><input class="inp" id="setCapital" value="100000"></div>
+      <div class="tparam-item"><label>底仓(%)</label><input class="inp" id="setBasePct" value="50"></div>
+      <div class="tparam-item"><label>单笔T仓(%)</label><input class="inp" id="setTPct" value="10"></div>
+      <div class="tparam-item"><label>佣金(万)</label><input class="inp" id="setComm" value="2.5"></div>
+      <div class="tparam-item"><label>止损(%)</label><input class="inp" id="setSl" value="0.90"></div>
+      <div class="tparam-item"><label>目标收益(%)</label><input class="inp" id="setTp" value="0.60"></div>
+      <div class="tparam-item"><label>赔率(R)</label><input class="inp" id="setRr" value="0.67"></div>
+      <div class="tparam-item"><label>印花税(‰)</label><input class="inp" id="setStamp" value="0.5"></div>
+      <div class="tparam-item"><label>滑点(‰)</label><input class="inp" id="setSlip" value="0.5"></div>
+      <div class="tparam-item tparam-check"><input type="checkbox" id="setOverride" checked><label for="setOverride">统一覆盖模型</label></div>
+      <button class="btn sm green" id="btnApplySet" style="margin-bottom:1px">↻ 应用并重新回测</button>
+    </div>
+    <div class="sethint" id="setHint">预计底仓 — 股 · 单笔 — 股 · 赔率 —</div>
+    <div class="body" id="modelBody"><div class="hint">点击「分析并生成模型」后，系统会基于该股 1 分钟特征自动生成多套做T策略，并对每套策略做参数网格寻优与历史回测，此处展示全部生成的策略。</div></div>
+  </div>
+
+  <!-- 判断日志流 · 走马灯 -->
+  <div class="panel" id="detailPanel">
+    <div class="ph"><div class="dot dot-cyan"></div>判断日志流 · 走马灯
+      <span style="margin-left:auto;display:flex;gap:4px">
+        <span class="chip on" id="logFilterAll" style="font-size:11px;padding:3px 10px">全部</span>
+        <span class="chip" id="logFilterTrade" style="font-size:11px;padding:3px 10px">仅交易</span>
+      </span>
+    </div>
+    <div class="marquee-bar"><div class="marquee-inner" id="logMarqueeInner">系统就绪 · 输入股票代码并抓取数据开始复盘</div></div>
+    <div class="body" id="logBody"></div>
+  </div>
+
+  <!-- 成交明细 -->
+  <div class="panel" id="tradePanel">
+    <div class="ph"><div class="dot dot-gold"></div>成交明细 · 做T逐笔记录</div>
+    <div class="body">
+      <div id="tradesWrap"><div class="hint" style="padding:8px 10px">回放开始后逐笔记录。</div></div>
+    </div>
+  </div>
+
+</div>
+
+<div id="modal">
+  <div class="modal-box">
+    <div class="modal-h"><span id="modalTitle">标题</span><span class="x" onclick="closeModal()">✕</span></div>
+    <div class="modal-b" id="modalBody"></div>
+  </div>
+</div>
+  </section>
+</main>
+
+<!-- 实时消息记录坞 -->
+<aside class="msg-dock" id="msgDock" aria-label="实时消息记录">
+  <div class="msg-head" id="msgHead">
+    <span class="msg-title"><svg class="ico"><use href="#i-broadcast"/></svg> 实时消息 <em id="msgCount">0</em></span>
+    <i class="live-dot"></i>
+    <button class="msg-toggle" id="msgToggle" type="button" aria-label="展开或收起消息记录"><svg class="ico"><use href="#i-chevron"/></svg></button>
+  </div>
+  <div class="msg-list" id="msgList"></div>
+</aside>
+
+<!-- 自备 DeepSeek Key 弹窗 -->
+<div id="key-modal" class="qx-mask" role="dialog" aria-modal="true" aria-labelledby="key-modal-title" hidden>
+  <div class="qx-box">
+    <div class="qx-head">
+      <div>
+        <div class="qx-kicker">DEEPSEEK · YOUR KEY</div>
+        <h3 class="qx-title" id="key-modal-title">接入你自己的 DeepSeek</h3>
+      </div>
+      <span class="qx-tag">本机保存</span>
+      <button class="qx-close" id="key-modal-close" type="button" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="qx-body">
+      <div class="qx-tip"><b>为什么填你自己的 Key？</b><span>本项目开源、无内置密钥。Key 只保存在<b> 本机 localStorage</b>，请求时经你的本地 server.js 转发给 DeepSeek，仅用于本次生成与研判，不写入代码仓库、日志或数据库；也可改用环境变量 <b>DEEPSEEK_API_KEY</b>。</span></div>
+      <div class="qx-field">
+        <label for="key-input">DeepSeek API Key</label>
+        <div class="qx-input-row">
+          <input id="key-input" class="qx-input" type="password" placeholder="sk-... （仅保存在本机浏览器）" autocomplete="off" spellcheck="false" maxlength="128">
+          <button class="qx-btn primary" id="key-save" type="button">保存</button>
+          <button class="qx-btn ghost" id="key-clear" type="button">清除</button>
+        </div>
+      </div>
+      <div class="qx-state" id="key-state">未设置 · 将使用环境变量 Key 或无法调用 DeepSeek</div>
+      <div class="qx-field">
+        <label>推理模型</label>
+        <div class="qx-seg qx-model-seg" id="key-model-seg">
+          <button type="button" data-model="deepseek-chat">V3 · 通用</button>
+          <button type="button" data-model="deepseek-reasoner">R1 · 推理</button>
+        </div>
+      </div>
+      <div class="qx-link-row">还没有 Key？<a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">去 DeepSeek 平台申请 →</a></div>
+      <div class="qx-acts"><button class="qx-btn" id="key-done" type="button">完成</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- 专业量化弹窗 -->
+<div id="pro-modal" class="qx-mask" role="dialog" aria-modal="true" aria-labelledby="pro-modal-title" hidden>
+  <div class="qx-box">
+    <div class="qx-head">
+      <div>
+        <div class="qx-kicker">PRO QUANT · 专业量化</div>
+        <h3 class="qx-title" id="pro-modal-title">想体验专业量化？</h3>
+      </div>
+      <span class="qx-tag gold">QQ / 微信</span>
+      <button class="qx-close" id="pro-modal-close" type="button" title="关闭 (Esc)">✕</button>
+    </div>
+    <div class="qx-body">
+      <div class="pro-hook"><b>开源演示版只是起点</b><span>扫码交流，免费体验专业量化。策略逻辑与回测代码全部开源，可自行核对。</span></div>
+      <div class="pro-qrrow">
+        <div class="pro-cell qr"><img src="/assets/img/wechat-qr.png" alt="QQ 群二维码"><div class="pro-tip">QQ扫码 · WGG股票量化VIP群</div></div>
+        <div class="pro-cell pro"><img src="/assets/img/pro-software.jpg" alt="本人自制实战专业量化软件"><div class="pro-tip">自制实战量化软件</div></div>
+      </div>
+      <a class="pro-link" href="https://b23.tv/bprFPZA" target="_blank" rel="noopener">B站看教学视频 →</a>
+      <div class="pro-trust">
+        <div><b>✓</b><span>开源代码可查，回测过程可复现</span></div>
+        <div><b>✓</b><span>可交流策略研究与回测方法（历史案例，仅供研究）</span></div>
+        <div><b>✓</b><span>如后续提供投顾类服务，由持牌方在合规前提下开展</span></div>
+      </div>
+      <div class="pro-risk">本项目为开源技术演示，不构成荐股；如需投顾类服务请核验对方持牌资质。历史回测不代表未来收益，市场有风险，投资需谨慎。</div>
+      <div class="qx-acts"><button class="qx-btn primary" id="pro-start" type="button">开始使用 →</button><button class="qx-btn ghost" id="pro-close" type="button">关闭</button></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="/assets/echarts.min.js"></script>
+<script src="/assets/js/dsl.js"></script>
+<script src="/assets/js/backtest.js"></script>
+<script src="/assets/js/llm.js"></script>
+<script src="/assets/js/fx.js"></script>
+<script src="/assets/js/cockpit.js"></script>
+<script src="/assets/js/app.js"></script>
+<script src="/assets/js/tquant.js"></script>
+</body>
+</html>

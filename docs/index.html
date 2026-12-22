@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0D1117">
+<meta name="description" content="QuantForge · DeepSeek 量化策略工坊 — AI 批量生成量化策略 + 真实 K 线回测排名 + 题材掘金 + 零 eval 策略 DSL（Node.js 零依赖，DeepSeek 自备 Key）">
+<title>QuantForge · DeepSeek 量化策略工坊</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230D1117'/%3E%3Cpath d='M7 22 L13 13 L18 18 L25 8' fill='none' stroke='%2358A6FF' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='25' cy='8' r='2.6' fill='%23FFD36A'/%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#0D1117; --panel:#111820; --panel2:#161E29; --line:#26303D;
+  --text:#E6EDF5; --dim:#8B98A8; --ai:#58A6FF; --gold:#FFD36A; --ok:#3FB950; --risk:#F85149;
+  --mono:'JetBrains Mono','Consolas','SFMono-Regular',monospace;
+  --zh:'Microsoft YaHei','PingFang SC','Source Han Sans SC',sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(1100px 560px at 50% -10%, rgba(88,166,255,.14), transparent 70%),
+    radial-gradient(700px 420px at 90% 20%, rgba(255,211,106,.06), transparent 70%),
+    var(--bg);
+  color:var(--text);font-family:var(--zh);font-size:15px;line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:var(--ai);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1040px;margin:0 auto;padding:0 20px}
+
+/* 顶栏 */
+header.top{
+  position:sticky;top:0;z-index:20;backdrop-filter:blur(10px);
+  background:rgba(13,17,23,.85);border-bottom:1px solid var(--line);
+}
+header.top .wrap{display:flex;align-items:center;gap:12px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-logo{
+  width:34px;height:34px;border-radius:8px;flex:none;
+  display:grid;place-items:center;font:700 13px var(--mono);color:#0B1220;
+  background:linear-gradient(135deg,var(--ai),#8FBFFF);box-shadow:0 0 18px rgba(88,166,255,.4);
+}
+.brand b{font:700 16px var(--mono);letter-spacing:.06em;white-space:nowrap}
+.brand small{display:block;color:var(--dim);font-size:11px;line-height:1.2}
+.top nav{margin-left:auto;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.top nav a{
+  padding:6px 11px;border:1px solid var(--line);border-radius:6px;color:var(--dim);
+  font-size:13px;background:rgba(17,24,32,.6);white-space:nowrap;
+}
+.top nav a:hover{color:var(--text);border-color:var(--ai);text-decoration:none}
+.top nav a.gold{color:var(--gold);border-color:rgba(255,211,106,.45)}
+
+/* 首屏 */
+.hero{padding:56px 0 36px;text-align:center}
+.kicker{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:999px;
+  border:1px solid rgba(88,166,255,.35);background:rgba(88,166,255,.08);
+  font:500 12px var(--mono);letter-spacing:.12em;color:var(--ai);
+}
+.kicker i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok)}
+h1{margin:18px 0 10px;font-size:clamp(30px,5.2vw,52px);line-height:1.15;letter-spacing:.02em}
+h1 span{background:linear-gradient(90deg,var(--ai),#9CC6FF 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{max-width:780px;margin:0 auto;color:#B8C7D9;font-size:16px}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:20px}
+.pill{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:rgba(17,24,32,.7);font-size:12px;color:var(--dim)}
+.pill b{color:var(--text);font-weight:500}
+
+/* 截图 */
+.shot{
+  margin:30px auto 0;border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background:var(--panel);box-shadow:0 24px 80px rgba(0,0,0,.55),0 0 0 1px rgba(88,166,255,.08) inset;
+}
+.shot img{display:block;width:100%;height:auto}
+.shot-cap{padding:10px 14px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;font-family:var(--mono);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+
+/* 版块 */
+section{padding:34px 0}
+.sec-head{display:flex;align-items:baseline;gap:10px;margin:0 0 16px}
+.sec-head h2{margin:0;font-size:20px;letter-spacing:.03em}
+.sec-head span{font:500 11px var(--mono);letter-spacing:.16em;color:var(--ai);text-transform:uppercase}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.card{
+  padding:16px;border:1px solid var(--line);border-radius:10px;
+  background:linear-gradient(180deg,var(--panel2),var(--panel));
+}
+.card .ic{font:700 12px var(--mono);color:var(--ai);letter-spacing:.1em}
+.card h3{margin:6px 0 6px;font-size:15px}
+.card p{margin:0;color:var(--dim);font-size:13px}
+.card b{color:var(--text);font-weight:500}
+
+/* 数据声明 */
+.notice{
+  border:1px solid rgba(255,211,106,.35);border-left:4px solid var(--gold);
+  background:rgba(255,211,106,.06);border-radius:8px;padding:14px 16px;font-size:13.5px;color:#D9E2EC;
+}
+.notice b{color:var(--gold)}
+
+/* 快速开始 / Key */
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.step{position:relative;padding:16px 16px 16px 50px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.step::before{
+  counter-increment:s;content:counter(s);position:absolute;left:14px;top:16px;
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;
+  font:700 12px var(--mono);color:#0B1220;background:linear-gradient(135deg,var(--ai),#8FBFFF);
+}
+.step h3{margin:0 0 4px;font-size:14px}
+.step p{margin:0;color:var(--dim);font-size:13px}
+pre.code{
+  margin:10px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:8px;
+  background:#0A0F16;color:#BFE0FF;font:500 13px/1.7 var(--mono);overflow:auto;
+}
+.safe{
+  margin-top:12px;padding:12px 14px;border:1px dashed rgba(63,185,80,.4);border-radius:8px;
+  background:rgba(63,185,80,.05);color:#BFE6C6;font-size:13px;
+}
+
+/* 专业量化 */
+.pro{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.pro-figure{margin:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel);display:flex;flex-direction:column}
+.pro-figure img{width:100%;height:320px;object-fit:contain;background:#0A0F16;display:block}
+.pro-figure figcaption{padding:9px 12px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);text-align:center}
+.pro-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.btn{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 16px;border-radius:8px;
+  border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:13.5px;
+  font-family:inherit;cursor:pointer;
+}
+.btn:hover{border-color:var(--ai);text-decoration:none}
+.btn.primary{
+  border-color:transparent;color:#0B1220;font-weight:700;
+  background:linear-gradient(135deg,var(--ai),#8FBFFF);box-shadow:0 6px 24px rgba(88,166,255,.3);
+}
+.btn.gold{border-color:rgba(255,211,106,.5);color:var(--gold)}
+.trust{display:grid;gap:8px;margin-top:16px}
+.trust div{display:flex;gap:9px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:rgba(17,24,32,.55);font-size:13.5px}
+.trust b{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:rgba(63,185,80,.15);color:var(--ok);font-size:12px;margin-top:2px}
+.risk{margin-top:12px;padding:12px 14px;border-radius:8px;border:1px solid rgba(248,81,73,.3);background:rgba(248,81,73,.06);color:#F2C3CD;font-size:12.5px}
+
+footer{border-top:1px solid var(--line);padding:24px 0 36px;color:var(--dim);font-size:12.5px;text-align:center}
+footer b{color:var(--text)}
+@media (max-width:720px){
+  .top nav{display:none}
+  .pro{grid-template-columns:1fr}
+  .pro-figure img{height:260px}
+  .hero{padding:36px 0 26px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand">
+      <div class="brand-logo">QF</div>
+      <div><b>QuantForge</b><small>DeepSeek 量化策略工坊</small></div>
+    </div>
+    <nav>
+      <a href="#features">功能</a>
+      <a href="#data">真实数据</a>
+      <a href="#start">快速开始</a>
+      <a href="#apikey">自备 Key</a>
+      <a class="gold" href="#pro">专业量化</a>
+      <a href="https://github.com/wubangxiong/quant-forge" target="_blank" rel="noopener">GitHub ↗</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <div class="hero">
+    <span class="kicker"><i></i>QUANTFORGE · DEEPSEEK QUANT WORKSHOP</span>
+    <h1>让 AI 批量写策略，用 <span>真实 K 线</span> 回测排名</h1>
+    <p class="lead">
+      选好标的与策略方向，让 DeepSeek 一次批量生成 <b>可回测、可执行</b> 的量化策略：
+      T+0 日内做T、T+1 短线、趋势跟踪、均值回归，以及「实时题材挖掘 → 题材龙头策略」。
+      所有策略落到一套无 <code>eval</code> 的策略 DSL 上，用真实历史行情逐条回测、按综合评分排名。
+    </p>
+    <div class="pills">
+      <span class="pill"><b>Node.js</b> 零 npm 依赖</span>
+      <span class="pill"><b>真实 K 线</b> 腾讯前复权日K / 5分钟K</span>
+      <span class="pill"><b>真实回测</b> T+0 / T+1 / 风控 / 费用</span>
+      <span class="pill"><b>DeepSeek</b> 用户自备 Key</span>
+      <span class="pill"><b>ECharts</b> 本地化图表</span>
+    </div>
+  </div>
+
+  <figure class="shot" style="margin-top:0">
+    <img src="./assets/preview.png" alt="QuantForge 量化策略工坊界面截图" loading="eager">
+    <figcaption class="shot-cap">
+      <span>QuantForge · 策略工厂 / 题材掘金 / 策略库 / 设置</span>
+      <span>REAL K-LINE BACKTEST · 历史回测演示</span>
+    </figcaption>
+  </figure>
+
+  <section id="features">
+    <div class="sec-head"><h2>核心能力</h2><span>Capabilities</span></div>
+    <div class="grid">
+      <div class="card">
+        <div class="ic">01 / FACTORY</div>
+        <h3>策略工厂</h3>
+        <p>选标的（内置 9 只 + 自定义 6 位代码）、策略方向、模型、条数与温度 → DeepSeek 批量生成策略 JSON → DSL 校验 → <b>真实行情回测 → 综合评分排名</b>；点任一行查看评分指标、入场/出场规则、风控配置、资金曲线 / K 线买卖点与逐笔交易明细。</p>
+      </div>
+      <div class="card">
+        <div class="ic">02 / THEMES</div>
+        <h3>题材掘金</h3>
+        <p>拉取东方财富概念/行业板块与热股榜 → DeepSeek 研判题材热度、催化、龙头与观察信号 → 一键基于龙头股生成 <b>3 条题材策略</b>并回测。</p>
+      </div>
+      <div class="card">
+        <div class="ic">03 / LIBRARY</div>
+        <h3>策略库</h3>
+        <p>收藏工厂或题材策略到浏览器 <code>localStorage</code>（上限 200 条）；点卡片用最新行情一键重跑回测、查看详情，支持导出 JSON 与清空。</p>
+      </div>
+      <div class="card">
+        <div class="ic">04 / DSL</div>
+        <h3>零 eval 策略 DSL</h3>
+        <p>白名单变量 + MA / EMA / RSI / MACD / BOLL / ATR / CrossOver 等指标函数；保存前校验语法、未知函数、参数个数与变量白名单，表达式上限 <b>1200 字符</b>。</p>
+      </div>
+      <div class="card">
+        <div class="ic">05 / BACKTEST</div>
+        <h3>真实回测口径</h3>
+        <p><b>T+0</b>：5 分钟 K（最多 320 根），信号后下一根开盘成交，14:50 后不开新仓、14:55 强平；<b>T+1</b>：前复权日 K（480 根），收盘确认、次日开盘成交。止损/止盈/移动止盈与买卖费用全部计入，按收益、回撤、夏普、胜率等综合评分。</p>
+      </div>
+      <div class="card">
+        <div class="ic">06 / YOUR KEY</div>
+        <h3>开源、自备 Key</h3>
+        <p>Key 只保存在你自己的浏览器 <b>localStorage</b>，经本地 <code>server.js</code> 转发到 DeepSeek，不写代码、不进仓库、不落盘、不打印；支持 V3 通用 / R1 推理切换，不填也可用 <b>LLM_MOCK</b> 演示界面链路。</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="data">
+    <div class="sec-head"><h2>数据与回测声明</h2><span>Data Integrity</span></div>
+    <div class="notice">
+      <b>真实数据声明：</b>行情来自腾讯前复权日 K / 5 分钟 K，板块与热股来自东方财富公开接口（经本地服务代理）；所有收益、回撤、胜率均由本地回测引擎按<b>真实 K 线计算</b>，不使用随机数或虚构数据冒充回测结果。系统不接入任何实盘交易接口；<code>LLM_MOCK=1</code> 仅用于界面联调，页面会明确标注模拟模式。
+    </div>
+  </section>
+
+  <section id="start">
+    <div class="sec-head"><h2>快速开始</h2><span>Quick Start</span></div>
+    <div class="steps">
+      <div class="step">
+        <h3>准备 Node.js</h3>
+        <p>需要 Node.js 18+，本项目<b>零 npm 依赖</b>，无需安装。</p>
+      </div>
+      <div class="step">
+        <h3>启动服务</h3>
+        <p>双击 <code>start.bat</code>，或命令行启动（默认 <b>127.0.0.1:8787</b>）：</p>
+        <pre class="code">node server.js</pre>
+      </div>
+      <div class="step">
+        <h3>打开工坊</h3>
+        <p>浏览器访问 <b>http://127.0.0.1:8787/</b>，点击顶栏 <b>API</b> 接入自己的 DeepSeek Key 即可开始生成与回测。</p>
+      </div>
+    </div>
+    <div class="safe">
+      GitHub Pages 仅提供静态介绍页；完整体验请在本地运行 <b>node server.js</b>。可选环境变量：<code>PORT</code>、<code>DEEPSEEK_BASE_URL</code>、<code>LLM_MOCK=1</code>（模拟模式，不消耗额度）。
+    </div>
+  </section>
+
+  <section id="apikey">
+    <div class="sec-head"><h2>接入你自己的 DeepSeek Key</h2><span>Bring Your Own Key</span></div>
+    <div class="steps">
+      <div class="step">
+        <h3>申请 Key</h3>
+        <p>前往 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">DeepSeek 开放平台</a> 创建自己的 API Key（<code>sk-</code> 开头）。</p>
+      </div>
+      <div class="step">
+        <h3>在页面中保存</h3>
+        <p>点击顶栏 <b>API</b>，填入 Key 并选择 <b>V3 · 通用</b> 或 <b>R1 · 推理</b>，保存后顶栏显示 <b>API ✓</b>；也可启动前设置环境变量 <code>DEEPSEEK_API_KEY</code>。</p>
+      </div>
+      <div class="step">
+        <h3>安全与回退</h3>
+        <p>Key 仅存于浏览器 <code>localStorage</code>（<code>qf_deepseek_key</code>），随请求头 <code>x-deepseek-key</code> 发给本地服务转发；也可在页面「设置」里保存/测试/清除。</p>
+      </div>
+    </div>
+    <div class="safe">
+      本仓库不含任何 API Key。请勿把你的 Key 写进代码、命令行历史或提交到 Git。
+    </div>
+  </section>
+
+  <section id="pro">
+    <div class="sec-head"><h2>专业量化</h2><span>Pro Quant</span></div>
+    <div class="pro">
+      <figure class="pro-figure">
+        <img src="./assets/wechat-qr.png" alt="QQ 群二维码" loading="lazy">
+        <figcaption>QQ 扫码 · 量化交流群</figcaption>
+      </figure>
+      <figure class="pro-figure">
+        <img src="./assets/pro-software.jpg" alt="自制实战量化软件截图" loading="lazy">
+        <figcaption>本人自制实战量化软件</figcaption>
+      </figure>
+    </div>
+    <div class="pro-actions">
+      <a class="btn primary" href="https://b23.tv/bprFPZA" target="_blank" rel="noopener">B站看教学视频 →</a>
+      <a class="btn gold" href="https://github.com/wubangxiong/quant-forge" target="_blank" rel="noopener">查看开源仓库 ↗</a>
+    </div>
+    <div class="trust">
+      <div><b>✓</b><span>开源代码可查，回测过程可复现</span></div>
+      <div><b>✓</b><span>可交流策略研究与回测方法（历史案例，仅供研究）</span></div>
+      <div><b>✓</b><span>如后续提供投顾类服务，由持牌方在合规前提下开展</span></div>
+    </div>
+    <div class="risk">
+      本项目为开源技术演示，不构成荐股；如需投顾类服务请核验对方持牌资质。历史回测不代表未来收益，市场有风险，投资需谨慎。
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <b>QuantForge</b> · DeepSeek 量化策略工坊 ·
+    <a href="https://github.com/wubangxiong/quant-forge" target="_blank" rel="noopener">github.com/wubangxiong/quant-forge</a>
+    <div style="margin-top:6px">开源技术演示 · 不构成任何投资建议 · 历史回测不代表未来收益</div>
+  </div>
+</footer>
+
+</body>
+</html>
